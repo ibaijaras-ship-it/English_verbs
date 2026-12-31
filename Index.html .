@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Verbs Game</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: #eaf2ff;
+  color: #172554;
+  padding: 20px;
+}
+h1 { color: #1d4ed8; }
+#card {
+  width: 280px;
+  height: 170px;
+  margin: 25px auto;
+  background: white;
+  border: 3px solid #2563eb;
+  border-radius: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 30px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 15px #0002;
+}
+button {
+  padding: 12px 18px;
+  margin: 6px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  background: #2563eb;
+  font-size: 16px;
+  cursor: pointer;
+}
+.correct { background: #16a34a; }
+.wrong { background: #dc2626; }
+#message { font-size: 18px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>🇬🇧 English Verbs Game</h1>
+<p>¡Aprende los verbos en inglés!</p>
+
+<h3 id="progress"></h3>
+<div id="card" onclick="flipCard()">Pulsa para empezar</div>
+
+<p id="message">¿Sabes su significado?</p>
+
+<button class="correct" onclick="answer(true)">✔ Me la sé</button>
+<button class="wrong" onclick="answer(false)">✘ No me la sé</button>
+
+<h3 id="score">Puntos: 0</h3>
+<button onclick="restart()">🔄 Volver a empezar</button>
+
+<script>
+const verbs = [
+["Be","Ser / Estar","Was / Were","Been"],
+["Have","Tener","Had","Had"],
+["Do","Hacer","Did","Done"],
+["Go","Ir","Went","Gone"],
+["Eat","Comer","Ate","Eaten"],
+["Drink","Beber","Drank","Drunk"],
+["See","Ver","Saw","Seen"],
+["Write","Escribir","Wrote","Written"],
+["Read","Leer","Read","Read"],
+["Speak","Hablar","Spoke","Spoken"],
+["Take","Coger","Took","Taken"],
+["Give","Dar","Gave","Given"],
+["Make","Hacer","Made","Made"],
+["Come","Venir","Came","Come"],
+["Run","Correr","Ran","Run"],
+["Swim","Nadar","Swam","Swum"],
+["Buy","Comprar","Bought","Bought"],
+["Think","Pensar","Thought","Thought"],
+["Find","Encontrar","Found","Found"],
+["Sleep","Dormir","Slept","Slept"],
+["Play","Jugar","Played","Played"],
+["Study","Estudiar","Studied","Studied"],
+["Work","Trabajar","Worked","Worked"],
+["Walk","Caminar","Walked","Walked"],
+["Open","Abrir","Opened","Opened"],
+["Close","Cerrar","Closed","Closed"],
+["Learn","Aprender","Learned","Learned"],
+["Teach","Enseñar","Taught","Taught"],
+["Fly","Volar","Flew","Flown"],
+["Forget","Olvidar","Forgot","Forgotten"]
+];
+
+let deck = [];
+let index = 0;
+let points = 0;
+let flipped = false;
+let review = [];
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function showCard() {
+  flipped = false;
+  document.getElementById("progress").textContent =
+    "Tarjeta " + (index + 1) + " de " + deck.length;
+  document.getElementById("card").textContent = deck[index][0];
+  document.getElementById("message").textContent = "¿Sabes su significado?";
+}
+
+function flipCard() {
+  if (index >= deck.length) return;
+  const v = deck[index];
+  document.getElementById("card").textContent =
+    flipped ? v[0] : v[1] + "\nPast: " + v[2] +
+    "\nParticiple: " + v[3];
+  flipped = !flipped;
+}
+
+function answer(correct) {
+  if (index >= deck.length) return;
+
+  if (correct) {
+    points++;
+  } else {
+    review.push({verb: deck[index], due: index + 4});
+  }
+
+  document.getElementById("score").textContent =
+    "Puntos: " + points;
+
+  index++;
+
+  // Repetir las falladas cuatro tarjetas después
+  const ready = review.filter(x => x.due <= index);
+  review = review.filter(x => x.due > index);
+  ready.forEach(x => deck.splice(index, 0, x.verb));
+
+  if (index >= deck.length) {
+    finish();
+  } else {
+    showCard();
+  }
+}
+
+function finish() {
+  document.getElementById("card").textContent = "¡FIN!";
+  document.getElementById("progress").textContent = "Juego terminado";
+  document.getElementById("message").textContent =
+    "Has conseguido " + points + " puntos. ¡Buen trabajo!";
+}
+
+function restart() {
+  deck = shuffle([...verbs]);
+  index = 0;
+  points = 0;
+  review = [];
+  document.getElementById("score").textContent = "Puntos: 0";
+  showCard();
+}
+
+restart();
+</script>
+</body>
+</html>
